@@ -1406,6 +1406,82 @@
       });
     });
   </script>
+  <!-- Background Audio -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="wedding-song.mp3" type="audio/mpeg" />
+  </audio>
+  
+  <!-- Floating Play / Pause Button -->
+  <button id="music-toggle" aria-label="Toggle music" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.7);
+    background: rgba(50, 28, 18, 0.85);
+    color: #f7e7ce;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  ">
+    🔇
+  </button>
+  
+  <script>
+    const audio = document.getElementById("bg-music");
+    const toggleBtn = document.getElementById("music-toggle");
+    const TARGET_VOLUME = 0.30; // 30% soft volume
+    let isPlaying = false;
+    let fadeInterval = null;
+  
+    function fadeInAudio() {
+      clearInterval(fadeInterval);
+      audio.volume = 0;
+      const step = 0.02;
+      fadeInterval = setInterval(() => {
+        if (audio.volume + step >= TARGET_VOLUME) {
+          audio.volume = TARGET_VOLUME;
+          clearInterval(fadeInterval);
+        } else {
+          audio.volume += step;
+        }
+      }, 80);
+    }
+  
+    function playMusic() {
+      audio.volume = 0;
+      audio.play().then(() => {
+        isPlaying = true;
+        toggleBtn.textContent = "🔊";
+        fadeInAudio();
+      }).catch(() => {
+        // Autoplay blocked; will wait for user click
+      });
+    }
+  
+    function pauseMusic() {
+      clearInterval(fadeInterval);
+      audio.pause();
+      isPlaying = false;
+      toggleBtn.textContent = "🔇";
+    }
+  
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isPlaying ? pauseMusic() : playMusic();
+    });
+  
+    // Start music automatically on the user's first tap anywhere on the page
+    document.addEventListener("click", function startOnFirstTap() {
+      if (!isPlaying) playMusic();
+    }, { once: true });
+  </script>
 </body>
 </html><script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b1d7954c9160e0df227341d" data-netlify-site-id="757ccd76-423f-4485-a084-2da60d42933a" data-agent-runner-id="6b1d77beb51120cd04804686"></script>
 <script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="757ccd76-423f-4485-a084-2da60d42933a" data-app-host="app.netlify.com"></script>
